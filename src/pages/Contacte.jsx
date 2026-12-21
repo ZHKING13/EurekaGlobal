@@ -3,89 +3,15 @@ import { Form, Input, Select } from "antd";
 import { Button } from "../components/ui/button";
 import { notification, Space } from "antd";
 import { supabase } from "../config/db";
-import axios from "axios"; // Import Axios pour Resend
-
-const resendApiKey = import.meta.env.VITE_RESEND_API_KEY; // Récupération de la clé API depuis les variables d'environnement
-
+// L'e-mail part du serveur (server.mjs) : la clé Resend n'est plus dans le navigateur.
 const sendEmailWithResend = async (values) => {
-    try {
-        const response = await axios.post(
-            "https://api.resend.com/emails",
-            {
-                from: "contacte@eurekaglobal.site", // Remplacez par votre adresse e-mail
-                to: ["sergekota@gmail.com"], // Adresse e-mail du destinataire
-                subject: "Nouvelle soumission de formulaire",
-                html: `
-                    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
-                        <h2 style="color: #002267FF;">Nouvelle soumission de formulaire</h2>
-                        <p>Bonjour,</p>
-                        <p>Vous avez reçu une nouvelle soumission de formulaire avec les détails suivants :</p>
-                        <table style="width: 100%; border-collapse: collapse;">
-                            <tr>
-                                <td style="border: 1px solid #ddd; padding: 8px; font-weight: bold;">Nom :</td>
-                                <td style="border: 1px solid #ddd; padding: 8px;">${
-                                    values.fname
-                                } ${values.lname}</td>
-                            </tr>
-                            <tr>
-                                <td style="border: 1px solid #ddd; padding: 8px; font-weight: bold;">Email :</td>
-                                <td style="border: 1px solid #ddd; padding: 8px;">${
-                                    values.email
-                                }</td>
-                            </tr>
-                            <tr>
-                                <td style="border: 1px solid #ddd; padding: 8px; font-weight: bold;">Téléphone :</td>
-                                <td style="border: 1px solid #ddd; padding: 8px;">${
-                                    values.phone
-                                }</td>
-                            </tr>
-                            <tr>
-                                <td style="border: 1px solid #ddd; padding: 8px; font-weight: bold;">Nom de la société :</td>
-                                <td style="border: 1px solid #ddd; padding: 8px;">${
-                                    values.societe || "Non spécifié"
-                                }</td>
-                            </tr>
-                            <tr>
-                                <td style="border: 1px solid #ddd; padding: 8px; font-weight: bold;">Effectifs :</td>
-                                <td style="border: 1px solid #ddd; padding: 8px;">${
-                                    values.effectif
-                                }</td>
-                            </tr>
-                            <tr>
-                                <td style="border: 1px solid #ddd; padding: 8px; font-weight: bold;">Type d'entreprise :</td>
-                                <td style="border: 1px solid #ddd; padding: 8px;">${
-                                    values.typesociete
-                                }</td>
-                            </tr>
-                            <tr>
-                                <td style="border: 1px solid #ddd; padding: 8px; font-weight: bold;">Sujet d'intérêt :</td>
-                                <td style="border: 1px solid #ddd; padding: 8px;">${
-                                    values.interest
-                                }</td>
-                            </tr>
-                            <tr>
-                                <td style="border: 1px solid #ddd; padding: 8px; font-weight: bold;">Message :</td>
-                                <td style="border: 1px solid #ddd; padding: 8px;">${
-                                    values.message || "Non spécifié"
-                                }</td>
-                            </tr>
-                        </table>
-                        <p style="margin-top: 20px;">Cordialement,</p>
-                        <p><strong>L'équipe Eureka Global</strong></p>
-                    </div>
-                `,
-            },
-            {
-                headers: {
-                    Authorization: `Bearer ${resendApiKey}`, // Utilisation de la clé API depuis les variables d'environnement
-                    "Content-Type": "application/json",
-                },
-            }
-        );
-        console.log("E-mail envoyé avec succès :", response.data);
-    } catch (error) {
-        console.error("Erreur lors de l'envoi de l'e-mail :", error);
-        throw error;
+    const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "contact", ...values }),
+    });
+    if (!response.ok) {
+        throw new Error(`Envoi de l'e-mail impossible (${response.status})`);
     }
 };
 
